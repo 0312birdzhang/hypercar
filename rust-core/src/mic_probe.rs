@@ -183,7 +183,7 @@ pub(crate) fn shared_format(info: &Value) -> Option<InputFormat> {
 #[derive(Clone, Copy)]
 pub(crate) enum InputStream { Independent(InputFormat), Shared(InputFormat) }
 
-pub(crate) enum Allocation { Proposed(i64), Refused }
+pub(crate) enum Allocation { Proposed(i64), Refused, NotAllocated }
 pub(crate) enum IndependentResult { Finished, Refused, CleanupUnconfirmed, Stopped }
 
 impl InputStream {
@@ -433,6 +433,7 @@ pub(crate) async fn capture_independent(&self, input: InputStream, rx: &mut watc
     let result = self.sample(input, rx, stop, trigger, generation, Duration::from_secs(20), false, None, || true, |event| match event {
         Allocation::Proposed(stream) => id = Some(stream),
         Allocation::Refused => refused = true,
+        Allocation::NotAllocated => id = None,
     }).await;
     let stopped = result.as_ref().is_err_and(|error| error.starts_with("session stopped"));
     if let Some(id) = id {
@@ -506,8 +507,18 @@ pub(crate) async fn sample(&self,input:InputStream,rx:&mut watch::Receiver<u64>,
         let parsed=bplist::parse_rtsp(&reply.body);
         crate::emit_log(&format!("MIC-PROBE: role=speechRecognition RTSP#{} CSeq={:?} SETUP response status={} bytes={} {}; RTSP success alone is not input acceptance",
             control.trace_id(),reply.cseq(),reply.status(),reply.body.len(),parsed.as_ref().map(|root|setup_summary(root,id)).unwrap_or_else(|_|"body=empty-or-invalid-bplist".into())));
-        if reply.status()!=200{return Err(format!("input SETUP rejected status={}",reply.status()));}
+        if reply.status()!=200{
+            if matches!(input, InputStream::Independent(_)) { allocated(Allocation::NotAllocated); }
+            return Err(format!("input SETUP rejected status={}",reply.status()));
+        }
         let root=parsed.map_err(|_|"SETUP empty/invalid binary plist")?;
+        if matches!(input, InputStream::Independent(_))
+            && matches!(root, Value::Dict(_))
+            && root.get("streams").and_then(Value::as_array).map_or(true, Vec::is_empty) {
+            allocated(Allocation::NotAllocated);
+            allocated(Allocation::Refused);
+            return Err("SETUP returned no streams; skipping TEARDOWN".into());
+        }
         let stream = accepted_stream(&root,id,input)?;
         let advertised_port = match input {
             InputStream::Independent(_) => None,

@@ -2080,7 +2080,10 @@ impl Session {
                     input: mix_input, generation, resource: &self.resource, lease: &lease, stopping: &stop.requested,
                 });
                 capture.sample(input, &mut rx, stop.wait(), &trigger, generation, Duration::from_secs(20), learn_sender_port, duplex, valid, |event| {
-                    let id = match event { mic_probe::Allocation::Proposed(id) => Some(id), mic_probe::Allocation::Refused => None };
+                    let id = match event {
+                        mic_probe::Allocation::Proposed(id) => Some(id),
+                        mic_probe::Allocation::Refused | mic_probe::Allocation::NotAllocated => None,
+                    };
                     allocated[index(Kind::Speech)].store(if id.is_some() { 100 } else { 0 }, Ordering::Release);
                     cleanup.shared_input = id.map(|id| (input, id));
                 }).await
