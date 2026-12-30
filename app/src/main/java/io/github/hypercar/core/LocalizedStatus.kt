@@ -75,6 +75,7 @@ private fun String.exactStatus(strings: StatusStrings): String? {
         "授予麦克风权限" -> R.string.status_perm_mic
         "授予电话状态权限" -> R.string.status_perm_phone
         "跟随系统" -> R.string.status_system
+        "跟随大灯" -> R.string.status_headlight
         "浅色" -> R.string.status_light
         "深色" -> R.string.status_dark
         "流畅" -> R.string.status_smooth

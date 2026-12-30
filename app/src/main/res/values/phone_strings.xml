@@ -276,11 +276,11 @@
     <string name="phone_car_settings_summary">"Head unit profile, target device, and automatic connection"</string>
     <string name="phone_display_settings_summary">"Projection source, audio format, and display settings"</string>
     <string name="phone_selected_apps_count">"%1$s selected · Open from More apps on the head unit"</string>
-    <string name="phone_appearance_settings_summary">"Follow system or choose Liquid Glass Light or Dark"</string>
+    <string name="phone_appearance_settings_summary">"Follow system, headlights, or Liquid Glass Light/Dark"</string>
     <string name="phone_permission_settings_summary">"System permissions, background operation, and Shizuku access"</string>
     <string name="phone_advanced_settings_summary">"Startup updates, manual Bluetooth address and pairing reset"</string>
     <string name="phone_theme_mode">"Theme"</string>
-    <string name="phone_theme_takes_effect">"Follow the phone’s theme or choose a theme to apply immediately."</string>
+    <string name="phone_theme_takes_effect">"Follow the phone theme or car headlights (dark when on, light when off), or choose manually."</string>
     <string name="phone_phone_theme_hint">"This setting applies to the app. Change the head unit theme on the head unit."</string>
     <string name="phone_current_theme_dark">"Current theme: Liquid Glass Dark"</string>
     <string name="phone_current_theme_light">"Current theme: Liquid Glass Light"</string>

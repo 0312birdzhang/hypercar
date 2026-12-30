@@ -7,6 +7,9 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import io.github.hypercar.carui.CarReceiverUi
 import io.github.hypercar.settings.AppThemeMode
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -81,7 +84,8 @@ fun HyperCarTheme(
     mode: AppThemeMode = AppThemeMode.System,
     content: @Composable () -> Unit,
 ) {
-    val dark = mode.isDark(isSystemInDarkTheme())
+    val receiverUi by CarReceiverUi.state.collectAsState()
+    val dark = mode.isDark(isSystemInDarkTheme(), receiverUi.effectiveUiNight)
     val p = if (dark) DarkAppPalette else LightAppPalette
     val gradients = remember(dark) { gradientsFor(p) }
     val glass = remember(dark) { glassFor(p) }

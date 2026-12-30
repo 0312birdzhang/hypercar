@@ -103,7 +103,7 @@ internal open class ReceiverUiStore {
     @Synchronized fun handle(kind: String, payload: String, externalSource: Boolean = false) {
         // External sources own primary navigation/focus. Their instrument
         // renderer still consumes receiver restrictions from this session.
-        if (externalSource && kind != "setLimitedUI" && kind != "updateVehicleInformation") return
+        if (externalSource && kind != "setLimitedUI" && kind != "updateVehicleInformation" && kind != "uiAppearanceUpdate") return
         val p = runCatching { JSONObject(payload) }.getOrNull() ?: return
         val old = current.value
         current.value = when (kind) {
