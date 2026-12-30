@@ -82,7 +82,8 @@
     <string name="car_light">白天</string>
     <string name="car_dark">暗夜</string>
     <string name="car_auto">自动</string>
-    <string name="car_theme_hint">自动：优先跟随车机日夜信号；未收到时跟随手机系统深色模式。</string>
+    <string name="car_headlight">跟随大灯</string>
+    <string name="car_theme_hint">自动：优先跟随车机日夜信号，未收到时跟随手机系统；跟随大灯：大灯亮用深色，不亮用浅色。</string>
     <string name="car_wallpaper_day">%1$s白天</string>
     <string name="car_wallpaper_night">%1$s暗夜</string>
     <string name="car_selected">已选</string>

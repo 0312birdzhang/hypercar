@@ -8,6 +8,7 @@ import io.github.hypercar.ui.theme.LocalAppPalette
 internal fun CarThemeMode.isDark(receiverNight: Boolean?, systemNight: Boolean) = when (this) {
     CarThemeMode.LIGHT -> false
     CarThemeMode.DARK -> true
+    CarThemeMode.HEADLIGHT -> receiverNight ?: false
     CarThemeMode.AUTO -> receiverNight ?: systemNight
 }
 

@@ -253,6 +253,21 @@ private fun AppearanceSection() {
         Text(stringResource(if (dark) R.string.phone_dark_theme_palette else R.string.phone_light_theme_palette), color = TextSecondary,
             style = MaterialTheme.typography.bodySmall)
     }
+    SectionLabel(stringResource(R.string.phone_car_theme_mode))
+    GlassPanel(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(16.dp)) {
+        val carMode = io.github.hypercar.carui.CarUiSettings.themeMode
+        AdaptiveChoiceGroup(
+            options = listOf(
+                io.github.hypercar.carui.CarThemeMode.AUTO to stringResource(R.string.car_auto),
+                io.github.hypercar.carui.CarThemeMode.HEADLIGHT to stringResource(R.string.car_headlight),
+                io.github.hypercar.carui.CarThemeMode.LIGHT to stringResource(R.string.car_light),
+                io.github.hypercar.carui.CarThemeMode.DARK to stringResource(R.string.car_dark),
+            ),
+            selected = carMode,
+            onSelect = { io.github.hypercar.carui.CarUiSettings.updateThemeMode(it) },
+            hint = stringResource(R.string.phone_car_theme_hint),
+        )
+    }
 }
 
 @Composable

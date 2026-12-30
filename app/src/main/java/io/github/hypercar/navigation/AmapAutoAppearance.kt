@@ -9,6 +9,7 @@ internal fun desiredMapNight(ui: ReceiverUiState, themeMode: CarThemeMode, syste
     return when (themeMode) {
         CarThemeMode.LIGHT -> false
         CarThemeMode.DARK -> true
+        CarThemeMode.HEADLIGHT -> receiverNight ?: false
         CarThemeMode.AUTO -> receiverNight ?: systemNight
     }
 }

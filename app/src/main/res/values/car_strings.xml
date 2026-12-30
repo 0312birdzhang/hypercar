@@ -82,7 +82,8 @@
     <string name="car_light">Day</string>
     <string name="car_dark">Night</string>
     <string name="car_auto">Auto</string>
-    <string name="car_theme_hint">Auto follows the day or night setting from the car. If unavailable, it follows the phone theme.</string>
+    <string name="car_headlight">Headlights</string>
+    <string name="car_theme_hint">Auto follows the car day/night signal or phone theme. Headlights uses dark when headlights are on and light when off.</string>
     <string name="car_wallpaper_day">%1$s (day)</string>
     <string name="car_wallpaper_night">%1$s (night)</string>
     <string name="car_selected">Selected</string>

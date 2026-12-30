@@ -279,6 +279,8 @@ private fun AppearanceSettings() {
                 Modifier.weight(1f)) { CarUiSettings.updateThemeMode(CarThemeMode.DARK) }
             ThemeButton(carString(R.string.car_auto), Icons.Rounded.DarkMode, CarUiSettings.themeMode == CarThemeMode.AUTO,
                 Modifier.weight(1f)) { CarUiSettings.updateThemeMode(CarThemeMode.AUTO) }
+            ThemeButton(carString(R.string.car_headlight), Icons.Rounded.DarkMode, CarUiSettings.themeMode == CarThemeMode.HEADLIGHT,
+                Modifier.weight(1f)) { CarUiSettings.updateThemeMode(CarThemeMode.HEADLIGHT) }
         }
         Spacer(Modifier.height(8.dp))
         Text(
@@ -295,7 +297,7 @@ private fun AppearanceSettings() {
 private fun WallpaperPicker() {
     val context = androidx.compose.ui.platform.LocalContext.current
     val mode = CarUiSettings.themeMode
-    val split = mode == CarThemeMode.AUTO
+    val split = mode == CarThemeMode.AUTO || mode == CarThemeMode.HEADLIGHT
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         CarWallpaper.entries.forEach { wallpaper ->
             val selected = CarUiSettings.wallpaper == wallpaper

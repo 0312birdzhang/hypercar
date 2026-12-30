@@ -7,7 +7,7 @@ import androidx.compose.runtime.setValue
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-enum class CarThemeMode { AUTO, LIGHT, DARK }
+enum class CarThemeMode { AUTO, HEADLIGHT, LIGHT, DARK }
 
 /** 音乐卡内容：信息卡（媒体会话）还是投屏某个 App 的原生界面。 */
 enum class MusicCardMode {
