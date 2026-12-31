@@ -432,6 +432,7 @@ struct IapPostReply {
     cseq: i32,
     link: u64,
     generation: u64,
+    ack: Option<tokio::sync::oneshot::Sender<()>>,
 }
 
 #[derive(Clone, Copy)]
@@ -2068,12 +2069,14 @@ impl RtspChannel {
             LibraryPostWrite { posts, channel: self.trace_id, cseq, written: false }
         });
         // Register before writing so a reply racing flush still has its CSeq metadata.
-        if let Some(start) = start {
+        let iap_ack_rx = if let Some(start) = start {
             let (link, generation) = start.identity();
+            let (ack_tx, ack_rx) = tokio::sync::oneshot::channel();
             let mut replies = self.session_end.iap_post_replies.lock();
             if replies.len() >= 256 { replies.pop_front(); }
-            replies.push_back(IapPostReply { channel: self.trace_id, cseq, link, generation });
-        }
+            replies.push_back(IapPostReply { channel: self.trace_id, cseq, link, generation, ack: Some(ack_tx) });
+            Some(ack_rx)
+        } else { None };
         if let Some(hud) = hud {
             let mut replies = self.hud_replies.lock();
             if replies.len() >= 256 { replies.pop_front(); }
@@ -2152,8 +2155,17 @@ impl RtspChannel {
             drop(w);
             let trace = library.expect("registered library trace");
             LibraryPost { channel: self.trace_id, cseq, trace, written: true }.log("written");
+        } else {
+            drop(w);
         }
         transaction.retain_reply = transaction.map_suggestion || transaction.iap_post;
+        if let (Some(start), Some(ack_rx)) = (start, iap_ack_rx) {
+            tokio::select! {
+                biased;
+                _ = start.cancelled() => {}
+                _ = tokio::time::timeout(Duration::from_millis(500), ack_rx) => {}
+            }
+        }
         Ok(Some(cseq))
     }
 
@@ -2501,6 +2513,7 @@ async fn read_messages<'a>(
                                     .and_then(|index| posts.remove(index))
                             };
                             if let Some(post) = post {
+                                if let Some(ack) = post.ack { let _ = ack.send(()); }
                                 if msg.status() >= 300 || business_status.is_some_and(|value| value != 0) {
                                     if crate::wifi_iap2::reject_command(post.link, post.generation) {
                                         crate::emit_log(&format!("WIFI-IAP#{}: current command rejected generation={} RTSP#{trace_id} CSeq={c} status={} business_status={business_status:?}",
