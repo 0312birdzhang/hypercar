@@ -185,9 +185,16 @@ internal class RouteGuidanceSession(
                 turn.generatedTurnLabel, if (turn.generatedTurnLabel == null) turn.instruction else null, turn.autoManeuverSequence)
         }
 
-    private fun waitingForTrip(cue: NavigationCue?): Boolean = cue?.state == 1 &&
+    private fun waitingForTrip(cue: NavigationCue?): Boolean = receiverTripCache != null && cue?.state == 1 &&
         (cue.estimatedArrivalEpochSeconds?.let { it > 0 } != true ||
             cue.remainingDistanceMeters?.let { it in 0..0xffff_ffffL } != true)
+
+    private fun wireManeuver(maneuver: Int): Int = when {
+        maneuver == 12 -> 10
+        !laneGuidanceSupported && (maneuver == 49 || maneuver == 22) -> 13
+        !laneGuidanceSupported && (maneuver == 50 || maneuver == 23) -> 14
+        else -> maneuver
+    }
 
     private fun hudCue(cue: NavigationCue?): NavigationCue? = if (waitingForTrip(cue)) {
         // MGU22 retains optional fields after state zero. Keep guidance inactive while
@@ -546,7 +553,7 @@ internal class RouteGuidanceSession(
                 add(0x5202, concat(
                     Iap2Csm.u16(0, component), Iap2Csm.u16(1, 0),
                     textField(2, description ?: maneuver.instruction, limits?.instruction ?: 513, allowEmpty = true) ?: byteArrayOf(),
-                    Iap2Csm.u8(3, current!!.maneuver!!),
+                    Iap2Csm.u8(3, wireManeuver(current!!.maneuver!!)),
                     textField(4, current.nextRoad, limits?.nextRoad ?: 513) ?: byteArrayOf(),
                     maneuverGeometryFields(current.maneuver!!),
                     ), referencesLanes = laneGroups != null, supplemental = replayPrimary,
@@ -566,7 +573,7 @@ internal class RouteGuidanceSession(
                 val previewFields = listOfNotNull(
                     Iap2Csm.u16(0, component), Iap2Csm.u16(1, 1),
                     textField(2, preview.instruction, limits?.instruction ?: 513, allowEmpty = true),
-                    Iap2Csm.u8(3, preview.maneuver),
+                    Iap2Csm.u8(3, wireManeuver(preview.maneuver)),
                 ) + distanceFields(5, preview.distanceFromPreviousMeters) + listOf(maneuverGeometryFields(preview.maneuver))
                 add(0x5202, concat(*previewFields.toTypedArray()), referencesLanes = false, supplemental = replayPreview,
                     checksPreview = true, maneuverIndex = 1, onWritten = {
