@@ -13,7 +13,8 @@ internal object CarLifeSourcePolicy {
     fun nativeTrackKey(source: String, usage: Int) =
         (usage == 0xB5 || usage == 0xB6) && isGateway(source)
     fun receiverTheme(source: String, provider: CarWithSourceProvider?) =
-        source == "system_carlife" || source == "carwith" && provider == CarWithSourceProvider.Xiaomi
+        source == "system_carlife" || source == "carwith" &&
+            (provider == CarWithSourceProvider.Xiaomi || provider == CarWithSourceProvider.Oppo)
     fun allowsInstrumentMap(source: String, provider: CarWithSourceProvider?) =
         source == "carwith" && (provider == CarWithSourceProvider.Xiaomi || provider == CarWithSourceProvider.Oppo)
 
