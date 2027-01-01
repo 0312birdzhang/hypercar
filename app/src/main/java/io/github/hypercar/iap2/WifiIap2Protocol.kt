@@ -99,7 +99,7 @@ internal class WifiIap2Protocol(
         id9Wifi = deviceUuidProfileId.ifEmpty { profileId } == HeadUnitProfiles.BMW_ID9.id)
     private var parser = Iap2Csm.Parser()
     private val media = Iap2MediaSession(log, keyWithRegistration = ::forwardMediaKey)
-    private val nowPlaying = Iap2NowPlayingSession(nowPlayingProvider, log, initializeArtworkWithEmptyFile = true,
+    private val nowPlaying = Iap2NowPlayingSession(nowPlayingProvider, log, initializeArtworkWithEmptyFile = false,
         requestSeek = { position, track, current ->
             val generation = outputGeneration
             onSeek(position, track) { phase == "READY" && outputGeneration == generation &&
