@@ -544,8 +544,8 @@ internal class WifiIap2Protocol(
                 else send(it.messageId, it.body)
             }
             val limit = (engine.peerSynchronization?.maxLength ?: 0xffff) - Iap2LinkEngine.HEADER_BYTES - 1
-            nowPlaying.poll(now, limit, engine.fileTransferVersion, output = artworkOutput,
-                allowResponseExpiry = allowArtworkResponseExpiry, allowFileData = !mediaControlPending)
+            nowPlaying.poll(now, limit, null, output = artworkOutput,
+                allowResponseExpiry = allowArtworkResponseExpiry, allowFileData = false)
         }
         if (readyReported && !failed) {
             refreshDestination(cue, enabled)
